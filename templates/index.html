@@ -1,0 +1,209 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sales Overview | SalesIQ{% endblock %}
+{% block heading %}Sales Overview{% endblock %}
+
+{% block content %}
+
+<div class="welcome">
+    <div>
+        <h1>Sales Overview</h1>
+        <p>
+            Analyze advertising inputs and review
+            predicted sales performance.
+        </p>
+    </div>
+
+    <a href="{{ url_for('predictor') }}" class="btn-primary">
+        New Prediction →
+    </a>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <span>Total Predictions</span>
+        <h2>{{ total_predictions }}</h2>
+        <small>Predictions generated this session</small>
+    </div>
+
+    <div class="stat-card">
+        <span>Latest Prediction</span>
+        <h2>
+            {% if history %}
+                {{ "%.2f"|format(history[-1].prediction) }}
+            {% else %}
+                —
+            {% endif %}
+        </h2>
+        <small>Most recent forecast</small>
+    </div>
+
+    <div class="stat-card">
+        <span>Average Predicted Sales</span>
+        <h2>
+            {% if total_predictions %}
+                {{ "%.2f"|format(average_prediction) }}
+            {% else %}
+                —
+            {% endif %}
+        </h2>
+        <small>Across generated predictions</small>
+    </div>
+
+    <div class="stat-card">
+        <span>Prediction Model</span>
+        <h2 class="success-text">Active</h2>
+        <small>Linear Regression</small>
+    </div>
+
+</div>
+
+<div class="dashboard-grid">
+
+    <div class="panel analytics-panel">
+
+        <div class="panel-header">
+            <div>
+                <h3>Prediction Trend</h3>
+                <p>Sales forecasts generated during this session</p>
+            </div>
+
+            <span class="model-tag">Recent activity</span>
+        </div>
+
+        {% if history|length > 0 %}
+            <div class="chart-container">
+                <canvas id="salesChart"></canvas>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h4>No predictions yet</h4>
+                <p>
+                    Generate your first sales prediction
+                    to see the analytics here.
+                </p>
+                <a href="{{ url_for('predictor') }}">
+                    Create prediction →
+                </a>
+            </div>
+        {% endif %}
+
+    </div>
+
+    <div class="panel">
+
+        <h3>Model Configuration</h3>
+        <p class="panel-subtitle">
+            Current prediction setup
+        </p>
+
+        <div class="info-row">
+            <span>Algorithm</span>
+            <strong>Linear Regression</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Input variables</span>
+            <strong>{{ features|length }}</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Target variable</span>
+            <strong>Sales</strong>
+        </div>
+
+        <div class="info-row">
+            <span>ML library</span>
+            <strong>Scikit-learn</strong>
+        </div>
+
+        <div class="info-row">
+            <span>Application</span>
+            <strong>Flask</strong>
+        </div>
+
+        <div class="feature-list">
+            <p>MODEL INPUT FEATURES</p>
+
+            {% for feature in features %}
+            <div class="feature-item">
+                <span>{{ feature }}</span>
+                <span>Input</span>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+</div>
+
+<div class="panel history-panel">
+
+    <div class="panel-header">
+        <div>
+            <h3>Recent Predictions</h3>
+            <p>Latest generated forecasts</p>
+        </div>
+
+        <a href="{{ url_for('history') }}">
+            View history →
+        </a>
+    </div>
+
+    <div class="table-wrap">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Predicted Sales</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in history|reverse %}
+                <tr>
+                    <td>{{ item.date }}</td>
+                    <td>{{ "%.2f"|format(item.prediction) }}</td>
+                    <td>
+                        <span class="status-badge">
+                            Completed
+                        </span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3">No predictions available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+
+{% endblock %}
+
+{% block scripts %}
+
+{% if history %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const historyData = {{ history | tojson }};
+
+    createSalesChart(
+        historyData.map(item => item.date),
+        historyData.map(item => Number(item.prediction))
+    );
+
+});
+</script>
+{% endif %}
+
+{% endblock %}

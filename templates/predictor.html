@@ -1,0 +1,105 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sales Predictor | SalesIQ{% endblock %}
+{% block heading %}Sales Predictor{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h1>Predict Future Sales</h1>
+    <p>Enter your advertising expenditure to generate a sales forecast.</p>
+</div>
+
+<div class="predictor-layout">
+
+    <div class="panel prediction-form">
+
+        <div class="panel-header">
+            <div>
+                <h3>Advertising Parameters</h3>
+                <p>Enter the input values for your model</p>
+            </div>
+            <span class="model-tag">Linear Regression</span>
+        </div>
+
+        <form method="POST" action="{{ url_for('predictor') }}">
+
+            {% for feature in features %}
+
+            <div class="form-group">
+                <label for="{{ feature }}">
+                    {{ feature }} Advertising Budget
+                </label>
+
+                <div class="input-wrapper">
+                    <span>₹</span>
+                    <input
+                        type="number"
+                        id="{{ feature }}"
+                        name="{{ feature }}"
+                        placeholder="Enter {{ feature }} budget"
+                        min="0"
+                        step="any"
+                        value="{{ inputs.get(feature, '') }}"
+                        required
+                    >
+                </div>
+            </div>
+
+            {% endfor %}
+
+            <button type="submit" class="btn-primary predict-btn">
+                ✧ Generate Sales Prediction
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="panel result-panel">
+
+        <div class="result-icon">✧</div>
+
+        {% if prediction is not none %}
+
+            <p class="result-label">PREDICTED SALES</p>
+
+            <h1 class="prediction-value">
+                {{ "%.2f"|format(prediction) }}
+            </h1>
+
+            <p class="result-description">
+                Your Linear Regression model has generated this prediction.
+            </p>
+
+            <div class="result-divider"></div>
+
+            <h4>Input Summary</h4>
+
+            {% for feature, value in inputs.items() %}
+            <div class="info-row">
+                <span>{{ feature }}</span>
+                <strong>{{ value }}</strong>
+            </div>
+            {% endfor %}
+
+            <span class="status-badge">Prediction Successful</span>
+
+        {% else %}
+
+            <p class="result-label">PREDICTION RESULT</p>
+
+            <h2>Ready to Predict?</h2>
+
+            <p class="result-description">
+                Your predicted sales will appear here after you submit the advertising values.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
