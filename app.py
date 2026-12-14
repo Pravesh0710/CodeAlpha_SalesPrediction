@@ -9,10 +9,8 @@ from datetime import datetime
 app = Flask(__name__)
 app.secret_key = "change-this-secret-key"
 
-# -----------------------------
-# LOAD EXISTING ML MODEL
-# -----------------------------
 
+# LOAD EXISTING ML MODEL
 MODEL_PATH = "sales_model.pkl"
 
 if not os.path.exists(MODEL_PATH):
@@ -40,7 +38,6 @@ print("Expected features:", FEATURES)
 
 
 # HELPER: MAKE PREDICTION
-
 def predict_sales(values):
 
     # Preserve original feature names if available
@@ -60,9 +57,8 @@ def predict_sales(values):
     return float(prediction)
 
 
-# -----------------------------
+
 # DASHBOARD
-# -----------------------------
 
 @app.route("/")
 def index():
@@ -95,9 +91,7 @@ def index():
     )
 
 
-# -----------------------------
 # PREDICTOR
-# -----------------------------
 
 @app.route("/predictor", methods=["GET", "POST"])
 def predictor():
@@ -155,9 +149,7 @@ def predictor():
     )
 
 
-# -----------------------------
 # PREDICTION HISTORY
-# -----------------------------
 
 @app.route("/history")
 def history():
@@ -170,9 +162,7 @@ def history():
     )
 
 
-# -----------------------------
 # CLEAR HISTORY
-# -----------------------------
 
 @app.route("/clear-history", methods=["POST"])
 def clear_history():
@@ -184,9 +174,6 @@ def clear_history():
     return redirect(url_for("history"))
 
 
-# -----------------------------
 # RUN APPLICATION
-# -----------------------------
-
 if __name__ == "__main__":
     app.run(debug=True)
